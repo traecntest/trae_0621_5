@@ -1,0 +1,10 @@
+PySide6>=6.5.0
+PyQtGraph>=0.13.0
+matplotlib>=3.7.0
+APScheduler>=3.10.0
+paddleocr>=2.7.0
+paddlepaddle>=2.5.0
+cryptography>=41.0.0
+Pillow>=10.0.0
+numpy>=1.24.0
+pandas>=2.0.0
