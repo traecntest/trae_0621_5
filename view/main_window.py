@@ -1,7 +1,8 @@
 from PySide6.QtWidgets import (
     QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QPushButton,
     QStackedWidget, QLabel, QLineEdit, QComboBox, QListWidget,
-    QListWidgetItem, QStatusBar, QFrame, QButtonGroup, QSizePolicy
+    QListWidgetItem, QStatusBar, QFrame, QButtonGroup, QSizePolicy,
+    QScrollArea, QAbstractScrollArea
 )
 from PySide6.QtCore import Qt, Signal, QSize
 from PySide6.QtGui import QDragEnterEvent, QDropEvent, QIcon
@@ -19,6 +20,9 @@ class MainWindow(QMainWindow):
     page_changed = Signal(int)
     search_triggered = Signal(str)
     file_dropped = Signal(list)
+    add_member_requested = Signal()
+    add_reminder_requested = Signal()
+    import_report_requested = Signal()
 
     def __init__(self):
         super().__init__()
@@ -48,6 +52,7 @@ class MainWindow(QMainWindow):
         self._create_content_area(main_layout)
         self._create_right_panel(main_layout)
         self._create_status_bar()
+        self._connect_button_signals()
 
     def _create_sidebar(self, parent_layout):
         sidebar = QFrame()
@@ -118,10 +123,10 @@ class MainWindow(QMainWindow):
         self.analysis_page = AnalysisPage()
         self.reminder_page = ReminderPage()
 
-        self.stacked_widget.addWidget(self.dashboard_page)
-        self.stacked_widget.addWidget(self.archives_page)
-        self.stacked_widget.addWidget(self.analysis_page)
-        self.stacked_widget.addWidget(self.reminder_page)
+        self.stacked_widget.addWidget(self._wrap_with_scroll_area(self.dashboard_page))
+        self.stacked_widget.addWidget(self._wrap_with_scroll_area(self.archives_page))
+        self.stacked_widget.addWidget(self._wrap_with_scroll_area(self.analysis_page))
+        self.stacked_widget.addWidget(self._wrap_with_scroll_area(self.reminder_page))
 
         content_layout.addWidget(self.stacked_widget, 1)
 
@@ -129,6 +134,17 @@ class MainWindow(QMainWindow):
         content_container.setLayout(content_layout)
         content_container.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         parent_layout.addWidget(content_container, 1)
+
+    def _wrap_with_scroll_area(self, widget):
+        scroll_area = QScrollArea()
+        scroll_area.setWidgetResizable(True)
+        scroll_area.setFrameShape(QFrame.NoFrame)
+        scroll_area.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
+        scroll_area.setHorizontalScrollBarPolicy(Qt.ScrollBarAsNeeded)
+        scroll_area.setVerticalScrollBarPolicy(Qt.ScrollBarAsNeeded)
+        scroll_area.setWidget(widget)
+        widget.setMinimumSize(widget.sizeHint())
+        return scroll_area
 
     def _create_top_bar(self, parent_layout):
         top_bar = QFrame()
@@ -187,18 +203,21 @@ class MainWindow(QMainWindow):
         quick_add_label.setObjectName("sectionTitle")
         right_layout.addWidget(quick_add_label)
 
-        add_archive_btn = QPushButton("+ 添加档案")
-        add_archive_btn.setObjectName("secondaryButton")
-        right_layout.addWidget(add_archive_btn)
+        self.add_archive_btn = QPushButton("+ 添加档案")
+        self.add_archive_btn.setObjectName("secondaryButton")
+        self.add_archive_btn.setMinimumHeight(42)
+        right_layout.addWidget(self.add_archive_btn)
 
-        add_reminder_btn = QPushButton("+ 添加提醒")
-        add_reminder_btn.setObjectName("accentButton")
-        right_layout.addWidget(add_reminder_btn)
+        self.add_reminder_btn = QPushButton("+ 添加提醒")
+        self.add_reminder_btn.setObjectName("accentButton")
+        self.add_reminder_btn.setMinimumHeight(42)
+        right_layout.addWidget(self.add_reminder_btn)
 
-        import_btn = QPushButton("📁 导入体检报告")
-        import_btn.setObjectName("primaryButton")
-        import_btn.setToolTip("也可以拖放图片或PDF文件到窗口")
-        right_layout.addWidget(import_btn)
+        self.import_btn = QPushButton("📁 导入体检报告")
+        self.import_btn.setObjectName("primaryButton")
+        self.import_btn.setMinimumHeight(42)
+        self.import_btn.setToolTip("也可以拖放图片或PDF文件到窗口")
+        right_layout.addWidget(self.import_btn)
 
         recent_label = QLabel("近期提醒")
         recent_label.setObjectName("sectionTitle")
@@ -311,6 +330,27 @@ class MainWindow(QMainWindow):
         self.member_combo.clear()
         for name, member_id in members:
             self.member_combo.addItem(name, member_id)
+
+    def _connect_button_signals(self):
+        self.add_archive_btn.clicked.connect(self._on_add_archive)
+        self.add_reminder_btn.clicked.connect(self._on_add_reminder)
+        self.import_btn.clicked.connect(self._on_import_report)
+
+    def _on_add_archive(self):
+        self.add_member_requested.emit()
+        self.page_changed.emit(1)
+        self.set_current_page(1)
+        self.status_bar.showMessage("添加档案", 3000)
+
+    def _on_add_reminder(self):
+        self.add_reminder_requested.emit()
+        self.page_changed.emit(3)
+        self.set_current_page(3)
+        self.status_bar.showMessage("添加提醒", 3000)
+
+    def _on_import_report(self):
+        self.import_report_requested.emit()
+        self.status_bar.showMessage("请拖放报告文件到窗口，或在档案中心导入", 5000)
 
     def set_db_status(self, connected):
         if connected:

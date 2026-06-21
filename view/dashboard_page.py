@@ -277,12 +277,14 @@ class DashboardPage(QWidget):
         title = QLabel("近期健康趋势")
         title.setObjectName("sectionTitle")
         title.setStyleSheet(f"font-size: 18px; font-weight: bold; color: {COLORS['text_primary']};")
+        title.setMinimumHeight(28)
         layout.addWidget(title)
 
-        self.figure = Figure(figsize=(6, 4), dpi=100)
+        self.figure = Figure(figsize=(7, 5), dpi=100)
         self.figure.patch.set_facecolor('white')
         self.canvas = FigureCanvas(self.figure)
         self.canvas.setStyleSheet("background-color: white;")
+        self.canvas.setMinimumHeight(400)
         layout.addWidget(self.canvas, 1)
 
         self._init_chart()
@@ -290,29 +292,29 @@ class DashboardPage(QWidget):
     def _init_chart(self):
         self.figure.clear()
 
-        ax1 = self.figure.add_subplot(211)
-        ax2 = self.figure.add_subplot(212)
+        gs = self.figure.add_gridspec(2, 1, hspace=0.4, top=0.92, bottom=0.12, left=0.12, right=0.95)
+        ax1 = self.figure.add_subplot(gs[0])
+        ax2 = self.figure.add_subplot(gs[1])
 
-        ax1.set_title("血压趋势", fontsize=12, fontweight='bold', color=COLORS["text_primary"])
-        ax1.set_ylabel("mmHg", fontsize=10, color=COLORS["text_secondary"])
-        ax1.tick_params(colors=COLORS["text_secondary"], labelsize=9)
+        ax1.set_title("血压趋势", fontsize=12, fontweight='bold', color=COLORS["text_primary"], pad=12)
+        ax1.set_ylabel("mmHg", fontsize=10, color=COLORS["text_secondary"], labelpad=8)
+        ax1.tick_params(colors=COLORS["text_secondary"], labelsize=9, pad=6)
         ax1.spines['top'].set_visible(False)
         ax1.spines['right'].set_visible(False)
         ax1.spines['left'].set_color(COLORS["border"])
         ax1.spines['bottom'].set_color(COLORS["border"])
         ax1.grid(True, linestyle='--', alpha=0.3, color=COLORS["border"])
 
-        ax2.set_title("血糖趋势", fontsize=12, fontweight='bold', color=COLORS["text_primary"])
-        ax2.set_xlabel("日期", fontsize=10, color=COLORS["text_secondary"])
-        ax2.set_ylabel("mmol/L", fontsize=10, color=COLORS["text_secondary"])
-        ax2.tick_params(colors=COLORS["text_secondary"], labelsize=9)
+        ax2.set_title("血糖趋势", fontsize=12, fontweight='bold', color=COLORS["text_primary"], pad=12)
+        ax2.set_xlabel("日期", fontsize=10, color=COLORS["text_secondary"], labelpad=8)
+        ax2.set_ylabel("mmol/L", fontsize=10, color=COLORS["text_secondary"], labelpad=8)
+        ax2.tick_params(colors=COLORS["text_secondary"], labelsize=9, pad=6)
         ax2.spines['top'].set_visible(False)
         ax2.spines['right'].set_visible(False)
         ax2.spines['left'].set_color(COLORS["border"])
         ax2.spines['bottom'].set_color(COLORS["border"])
         ax2.grid(True, linestyle='--', alpha=0.3, color=COLORS["border"])
 
-        self.figure.tight_layout(pad=2.0)
         self.canvas.draw()
 
     def _create_quick_actions_card(self):
@@ -361,12 +363,13 @@ class DashboardPage(QWidget):
 
     def _create_action_button(self, text, icon, color):
         btn = QPushButton()
+        btn.setMinimumHeight(120)
         btn.setStyleSheet(f"""
             QPushButton {{
                 background-color: {color}10;
                 border: 2px solid transparent;
                 border-radius: 12px;
-                padding: 20px;
+                padding: 15px;
                 text-align: center;
             }}
             QPushButton:hover {{
@@ -379,17 +382,20 @@ class DashboardPage(QWidget):
         """)
 
         btn_layout = QVBoxLayout(btn)
-        btn_layout.setContentsMargins(16, 16, 16, 16)
-        btn_layout.setSpacing(8)
+        btn_layout.setContentsMargins(20, 18, 20, 18)
+        btn_layout.setSpacing(10)
 
         icon_label = QLabel(icon)
         icon_label.setAlignment(Qt.AlignCenter)
         icon_label.setStyleSheet("font-size: 32px;")
+        icon_label.setMinimumHeight(40)
         btn_layout.addWidget(icon_label)
 
         text_label = QLabel(text)
         text_label.setAlignment(Qt.AlignCenter)
         text_label.setStyleSheet(f"font-size: 14px; font-weight: bold; color: {color};")
+        text_label.setMinimumHeight(24)
+        text_label.setWordWrap(True)
         btn_layout.addWidget(text_label)
 
         btn.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
@@ -435,17 +441,18 @@ class DashboardPage(QWidget):
     def update_charts(self, indicators_data):
         self.figure.clear()
 
-        ax1 = self.figure.add_subplot(211)
-        ax2 = self.figure.add_subplot(212)
+        gs = self.figure.add_gridspec(2, 1, hspace=0.4, top=0.92, bottom=0.12, left=0.12, right=0.95)
+        ax1 = self.figure.add_subplot(gs[0])
+        ax2 = self.figure.add_subplot(gs[1])
 
         dates = indicators_data.get("dates", [])
         sbp_data = indicators_data.get("sbp", [])
         dbp_data = indicators_data.get("dbp", [])
         glucose_data = indicators_data.get("glucose", [])
 
-        ax1.set_title("血压趋势", fontsize=12, fontweight='bold', color=COLORS["text_primary"])
-        ax1.set_ylabel("mmHg", fontsize=10, color=COLORS["text_secondary"])
-        ax1.tick_params(colors=COLORS["text_secondary"], labelsize=9)
+        ax1.set_title("血压趋势", fontsize=12, fontweight='bold', color=COLORS["text_primary"], pad=12)
+        ax1.set_ylabel("mmHg", fontsize=10, color=COLORS["text_secondary"], labelpad=8)
+        ax1.tick_params(colors=COLORS["text_secondary"], labelsize=9, pad=6)
         ax1.spines['top'].set_visible(False)
         ax1.spines['right'].set_visible(False)
         ax1.spines['left'].set_color(COLORS["border"])
@@ -462,12 +469,12 @@ class DashboardPage(QWidget):
         if len(dates) > 6:
             ax1.set_xticks(dates[::len(dates) // 6])
         ax1.tick_params(axis='x', rotation=30)
-        ax1.legend(fontsize=9, loc='best')
+        ax1.legend(fontsize=9, loc='best', framealpha=0.9)
 
-        ax2.set_title("血糖趋势", fontsize=12, fontweight='bold', color=COLORS["text_primary"])
-        ax2.set_xlabel("日期", fontsize=10, color=COLORS["text_secondary"])
-        ax2.set_ylabel("mmol/L", fontsize=10, color=COLORS["text_secondary"])
-        ax2.tick_params(colors=COLORS["text_secondary"], labelsize=9)
+        ax2.set_title("血糖趋势", fontsize=12, fontweight='bold', color=COLORS["text_primary"], pad=12)
+        ax2.set_xlabel("日期", fontsize=10, color=COLORS["text_secondary"], labelpad=8)
+        ax2.set_ylabel("mmol/L", fontsize=10, color=COLORS["text_secondary"], labelpad=8)
+        ax2.tick_params(colors=COLORS["text_secondary"], labelsize=9, pad=6)
         ax2.spines['top'].set_visible(False)
         ax2.spines['right'].set_visible(False)
         ax2.spines['left'].set_color(COLORS["border"])
@@ -481,7 +488,6 @@ class DashboardPage(QWidget):
         if len(dates) > 6:
             ax2.set_xticks(dates[::len(dates) // 6])
         ax2.tick_params(axis='x', rotation=30)
-        ax2.legend(fontsize=9, loc='best')
+        ax2.legend(fontsize=9, loc='best', framealpha=0.9)
 
-        self.figure.tight_layout(pad=2.0)
         self.canvas.draw()
